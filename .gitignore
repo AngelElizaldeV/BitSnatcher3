@@ -1,0 +1,26 @@
+# Entorno virtual
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Build
+build/
+dist/
+*.spec
+
+# Configuración local
+config.json
+
+# Descargas
+downloads/
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini

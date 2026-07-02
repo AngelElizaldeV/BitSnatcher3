@@ -1,0 +1,183 @@
+QWidget {
+    background-color: #101218;
+    color: #f2f4f8;
+    font-family: Segoe UI;
+    font-size: 13px;
+}
+
+QFrame#sidebar {
+    background-color: #151821;
+    border-right: 1px solid #252a37;
+}
+
+QLabel#logo {
+    font-size: 25px;
+    font-weight: 800;
+    padding-bottom: 18px;
+}
+
+QPushButton#sideButton {
+    background-color: transparent;
+    color: #b7bfcc;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 700;
+}
+
+QPushButton#sideButton:hover {
+    background-color: #222735;
+    color: white;
+}
+
+QPushButton#sideButton:checked {
+    background-color: #2f7df6;
+    color: white;
+}
+
+QScrollArea#mainScroll,
+QScrollArea#queueScroll {
+    border: none;
+    background-color: transparent;
+}
+
+QWidget#queueContent {
+    background-color: transparent;
+}
+
+QLabel#pageTitle {
+    font-size: 31px;
+    font-weight: 800;
+}
+
+QFrame#mainCard,
+QFrame#videoCard,
+QFrame#downloadCard {
+    background-color: #181c26;
+    border: 1px solid #2a3040;
+    border-radius: 18px;
+}
+
+QLabel#cardTitle {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+QLabel#downloadTitle {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+QLabel#emptyQueueLabel {
+    color: #8d96a8;
+    font-size: 15px;
+    padding: 20px;
+}
+
+QLabel#thumbnailBox {
+    background-color: #0d1017;
+    border: 1px solid #31384b;
+    border-radius: 14px;
+    color: #7f8899;
+}
+
+QLabel#videoTitle {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+QLineEdit,
+QComboBox {
+    background-color: #0e1118;
+    color: #f2f4f8;
+    border: 1px solid #30384b;
+    border-radius: 10px;
+    padding: 9px 12px;
+    min-height: 22px;
+}
+
+QLineEdit:focus,
+QComboBox:focus {
+    border: 1px solid #2f7df6;
+}
+
+QPushButton {
+    background-color: #2f7df6;
+    color: white;
+    border: none;
+    border-radius: 11px;
+    padding: 10px 14px;
+    font-weight: 800;
+    min-height: 22px;
+}
+
+QPushButton:hover {
+    background-color: #4a91ff;
+}
+
+QPushButton:pressed {
+    background-color: #1f63c8;
+}
+
+QPushButton#iconButton {
+    padding: 8px;
+    font-size: 16px;
+}
+
+QProgressBar {
+    background-color: #0e1118;
+    border: 1px solid #30384b;
+    border-radius: 9px;
+    text-align: center;
+    height: 20px;
+}
+
+QProgressBar::chunk {
+    background-color: #2f7df6;
+    border-radius: 8px;
+}
+
+QProgressBar[status="pending"]::chunk {
+    background-color: #7f8899;
+}
+
+QProgressBar[status="downloading"]::chunk {
+    background-color: #ff9800;
+}
+
+QProgressBar[status="completed"]::chunk {
+    background-color: #2ecc71;
+}
+
+QProgressBar[status="failed"]::chunk {
+    background-color: #e74c3c;
+}
+
+QProgressBar[status="paused"]::chunk {
+    background-color: #3498db;
+}
+
+QProgressBar[status="cancelled"]::chunk {
+    background-color: #616161;
+}
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 10px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    background: #30384b;
+    border-radius: 5px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #46516a;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
+}

@@ -1,10 +1,15 @@
 from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt6.QtGui import QPixmap
 from yt_dlp import YoutubeDL
+import requests
+
 from app.settings import FFMPEG_PATH
 from app.models.download_options import DownloadOptions
 from app.services.ytdlp_service import download, parse_video_info
-import requests
-from PyQt6.QtGui import QPixmap
+
+
+class DownloadCancelledError(Exception):
+    """Excepción interna para cancelar desde el hook de yt-dlp."""
 
 
 class AnalyzeWorker(QThread):
@@ -30,43 +35,77 @@ class AnalyzeWorker(QThread):
             video_info = parse_video_info(info)
             self.success.emit(video_info)
 
-        except Exception as e:
-            self.error.emit(str(e))
+        except Exception as error:
+            self.error.emit(str(error))
 
 
 class DownloadWorker(QThread):
     progress = pyqtSignal(int, str)
     success = pyqtSignal(str)
     error = pyqtSignal(str)
+    cancelled = pyqtSignal()
 
     def __init__(self, options: DownloadOptions):
         super().__init__()
         self.options = options
+        self._cancel_requested = False
+
+    def request_cancel(self):
+        self._cancel_requested = True
+        self.requestInterruption()
+
+    def is_cancel_requested(self) -> bool:
+        return (
+            self._cancel_requested
+            or self.isInterruptionRequested()
+        )
 
     def run(self):
         try:
-            def hook(d):
-                if d["status"] == "downloading":
-                    total = d.get("total_bytes") or d.get("total_bytes_estimate")
-                    downloaded = d.get("downloaded_bytes", 0)
+            def hook(data):
+                if self.is_cancel_requested():
+                    raise DownloadCancelledError(
+                        "Descarga cancelada por el usuario."
+                    )
 
-                    if total:
-                        percent_value = int(downloaded * 100 / total)
-                    else:
-                        percent_value = 0
+                status = data.get("status")
 
-                    speed = d.get("_speed_str", "")
+                if status == "downloading":
+                    total = (
+                        data.get("total_bytes")
+                        or data.get("total_bytes_estimate")
+                    )
+                    downloaded = data.get("downloaded_bytes", 0)
+
+                    percent_value = (
+                        int(downloaded * 100 / total)
+                        if total
+                        else 0
+                    )
+
+                    speed = data.get("_speed_str", "")
                     self.progress.emit(percent_value, speed)
 
-                elif d["status"] == "finished":
+                elif status == "finished":
                     self.progress.emit(100, "Procesando...")
 
             download(self.options, hook)
 
+            if self.is_cancel_requested():
+                self.cancelled.emit()
+                return
+
             self.success.emit("Descarga finalizada")
 
-        except Exception as e:
-            self.error.emit(str(e))
+        except Exception as error:
+            if (
+                self.is_cancel_requested()
+                or isinstance(error, DownloadCancelledError)
+            ):
+                self.cancelled.emit()
+            else:
+                self.error.emit(str(error))
+
 
 class ThumbnailWorker(QThread):
     success = pyqtSignal(QPixmap)
@@ -82,7 +121,10 @@ class ThumbnailWorker(QThread):
                 self.error.emit("No hay miniatura disponible")
                 return
 
-            response = requests.get(self.thumbnail_url, timeout=10)
+            response = requests.get(
+                self.thumbnail_url,
+                timeout=10,
+            )
             response.raise_for_status()
 
             pixmap = QPixmap()
@@ -90,5 +132,5 @@ class ThumbnailWorker(QThread):
 
             self.success.emit(pixmap)
 
-        except Exception as e:
-            self.error.emit(str(e))
+        except Exception as error:
+            self.error.emit(str(error))

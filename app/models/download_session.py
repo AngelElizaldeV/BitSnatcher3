@@ -36,26 +36,42 @@ class DownloadSession:
     def start(self):
         self.status = DownloadStatus.DOWNLOADING
         self.started_at = datetime.now()
+        self.finished_at = None
         self.progress = 0
+        self.speed = ""
         self.error_message = ""
 
     def complete(self):
         self.status = DownloadStatus.COMPLETED
         self.progress = 100
+        self.speed = ""
+        self.error_message = ""
         self.finished_at = datetime.now()
 
     def fail(self, message: str):
         self.status = DownloadStatus.FAILED
+        self.speed = ""
         self.error_message = message
         self.finished_at = datetime.now()
 
     def pause(self):
         self.status = DownloadStatus.PAUSED
+        self.speed = ""
 
     def cancel(self):
         self.status = DownloadStatus.CANCELLED
+        self.speed = ""
+        self.error_message = ""
         self.finished_at = datetime.now()
 
+    def retry(self):
+        self.status = DownloadStatus.PENDING
+        self.progress = 0
+        self.speed = ""
+        self.error_message = ""
+        self.started_at = None
+        self.finished_at = None
+
     def update_progress(self, progress: int, speed: str = ""):
-        self.progress = progress
+        self.progress = max(0, min(100, progress))
         self.speed = speed
